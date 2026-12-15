@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the pinned `tree-sitter-hujson` grammar to the v1.2.1 release (`5017f91`), picking up the 1.2.0 and 1.2.1 grammar-repository changes (dependency updates, including a `serde_json` security fix in the Rust binding, and the upstream sync).
+
 ### Technical
 
 - Pinned all Node-based GitHub Actions to their latest Node 24 release SHAs ahead of the Node 20 runner deprecation: `actions/checkout` v6.0.3, `softprops/action-gh-release` v3.0.0, `actions/upload-artifact` v7.0.1, and `github/codeql-action/upload-sarif` v4.36.2.
