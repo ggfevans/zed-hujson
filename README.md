@@ -91,6 +91,8 @@ Setting `private_files` replaces Zed's default list instead of adding to it, so 
 
 String and number values appear as solid blocks, even with the cursor on them. Keys and comments stay readable. To read or check a value, temporarily set `redact_private_values` to `false`.
 
+While a line is incomplete, redaction is approximate. A key you are still typing may be hidden, and a string missing its closing quote stays visible until you close it.
+
 ## Compatibility
 
 This extension registers the `hujson` grammar ID. It isolates tracking to `.hujson` and `.jwcc` files. It does not conflict with or override Zed's built-in `json` or `jsonc` grammars.

@@ -22,6 +22,9 @@
 
 ; Values left loose by error recovery while a file is mid-edit, e.g. inside
 ; an array that is not closed yet. Keeps completed values hidden while typing.
+; Tradeoff: a bare string under ERROR may be an unfinished key, which is then
+; hidden too; a query cannot tell the two apart. A string still missing its
+; closing quote has no string node at all, so it stays visible until closed.
 (ERROR
   (number) @redact)
 

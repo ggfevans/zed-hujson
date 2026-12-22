@@ -55,7 +55,9 @@ if [ ! -f "$NODE_TYPES" ]; then
   exit 1
 fi
 
-# Audit every (node_name) capture against node-types.json.
+# Audit every (node_name) capture against node-types.json. Uppercase names are
+# included so a typo like (ERORR) is caught; tree-sitter's built-in ERROR and
+# MISSING nodes are not in node-types.json, so they are skipped.
 # Strip `;` line comments first so prose like "(used by ...)" is not audited.
 # Quoted strings (with escapes) are kept whole, so a `;` inside one such as
 # (#eq? @x ";") does not cut off the rest of the line. Their contents are then
@@ -63,7 +65,8 @@ fi
 # is read whole (-0777) so a string continued over an escaped line break keeps
 # its state; `[^\n]*` keeps comment removal to the end of its own line.
 nodes=$(perl -0777 -pe 's/("(?:[^"\\]|\\.)*")|;[^\n]*/defined $1 ? q("") : q()/gse' "${query_files[@]}" \
-        | grep -oE '\([a-z_][a-z0-9_]*' | sed 's/^(//' | sort -u)
+        | grep -oE '\([A-Za-z_][A-Za-z0-9_]*' | sed 's/^(//' | sort -u \
+        | { grep -vxE 'ERROR|MISSING' || true; })
 
 fail=0
 for n in $nodes; do
