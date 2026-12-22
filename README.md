@@ -25,7 +25,7 @@ Unlike default JSON parsers that flag comments and trailing commas as syntax err
 * Bracket matching and auto-closing pairs
 * Document outline support for object key navigation
 * Comment text objects for Vim mode (`gc` selects a whole comment block)
-* Value redaction while screen sharing (keys stay visible)
+* Value redaction for private files, with keys left visible (opt-in, see [Redacting values](#redacting-values))
 
 ## Installation
 
@@ -72,6 +72,24 @@ go install github.com/tailscale/hujson/cmd/hujsonfmt@latest
 ```
 
 > **Note:** Zed extensions cannot yet register a default external formatter ([zed#31904](https://github.com/zed-industries/zed/issues/31904)). When that API lands, this extension will provide formatting out of the box with no manual config required.
+
+## Redacting values
+
+The extension tells Zed which parts of a HuJSON file are values. Zed hides them only when the file counts as private and redaction is turned on. Both are off for HuJSON by default. To enable it, add the following to your Zed `settings.json`:
+
+```json
+{
+  "redact_private_values": true,
+  "private_files": [
+    "**/.env*", "**/*.pem", "**/*.key", "**/*.cert", "**/*.crt", "**/secrets.yml",
+    "**/*.hujson", "**/*.jwcc"
+  ]
+}
+```
+
+Setting `private_files` replaces Zed's default list instead of adding to it, so keep the default entries shown above and any patterns of your own. To redact only certain files, such as Tailscale policies, use a narrower glob like `"**/policy.hujson"`.
+
+String and number values appear as solid blocks until you move the cursor onto them. Keys and comments stay readable.
 
 ## Compatibility
 

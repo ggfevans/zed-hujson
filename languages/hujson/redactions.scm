@@ -1,5 +1,6 @@
-; Values to hide while screen sharing. Keys stay visible; string and
-; number values (IPs, tags, secrets in policy files) are redacted.
+; Values Zed hides in private files, when the file matches `private_files`
+; and `redact_private_values` is on. Keys stay visible; string and number
+; values (IPs, tags, secrets in policy files) are redacted.
 (pair
   value: (number) @redact)
 
