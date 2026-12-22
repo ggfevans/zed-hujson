@@ -126,7 +126,7 @@ See [`examples/markdown-fence.md`](examples/markdown-fence.md) for a ready-to-op
 
 ### Checks
 
-Check that every node name used in the Tree-sitter queries exists in the pinned grammar. This does not validate field names, captures or overall query syntax:
+Check that every node name used in the Tree-sitter queries is a named node type in the pinned grammar's `node-types.json`. This does not validate field names, captures or overall query syntax:
 
 ```bash
 ./scripts/check-queries.sh

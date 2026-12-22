@@ -73,7 +73,9 @@ fail=0
 stripped=""
 for f in "${query_files[@]}"; do
   cleaned=$(strip_query "$f")
-  if printf '%s' "$cleaned" | grep -q '"'; then
+  # A pattern match, not `printf | grep -q`: under pipefail an early-exiting
+  # grep can SIGPIPE printf on large input and turn a hit into a miss.
+  if [[ "$cleaned" == *'"'* ]]; then
     echo "UNBALANCED quote in ${f#"$ROOT"/}: a string is not closed" >&2
     fail=1
   fi
@@ -84,8 +86,14 @@ nodes=$(printf '%s' "$stripped" \
         | grep -oE '\([A-Za-z_][A-Za-z0-9_]*' | sed 's/^(//' | sort -u \
         | { grep -vxE 'ERROR|MISSING' || true; })
 
+# Named node types declared at the top level of node-types.json. Matching any
+# quoted string instead would accept field names such as "value". JSON::PP is
+# a core Perl module, so this adds no dependency.
+valid_nodes=$(perl -MJSON::PP -0777 -ne \
+  'print "$_->{type}\n" for grep { $_->{named} } @{ decode_json($_) }' "$NODE_TYPES")
+
 for n in $nodes; do
-  if ! grep -q "\"$n\"" "$NODE_TYPES"; then
+  if ! grep -qxF -- "$n" <<<"$valid_nodes"; then
     echo "MISSING node in node-types.json: $n" >&2
     fail=1
   fi
