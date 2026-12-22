@@ -24,7 +24,7 @@ Unlike default JSON parsers that flag comments and trailing commas as syntax err
 * Automatic comment toggling (Cmd+/) for line and block comments
 * Bracket matching and auto-closing pairs
 * Document outline support for object key navigation
-* Comment text objects for Vim mode (`gc` selects a whole comment block)
+* A comment text object for Vim mode: after an operator, `gc` covers a whole comment block (`dgc` deletes it, `ygc` yanks it). On its own, `gc` is still Zed's comment toggle.
 * Value redaction for private files, with keys left visible (opt-in, see [Redacting values](#redacting-values))
 
 ## Installation
@@ -91,7 +91,7 @@ Setting `private_files` replaces Zed's default list instead of adding to it, so 
 
 String and number values appear as solid blocks, even with the cursor on them. Keys and comments stay readable. To read or check a value, temporarily set `redact_private_values` to `false`.
 
-While a line is incomplete, redaction is approximate. A key you are still typing may be hidden, and a string missing its closing quote stays visible until you close it.
+While the file has incomplete or invalid syntax, redaction is approximate, so don't rely on it while editing. A key you are still typing may be hidden. A string missing its closing quote stays visible until you close it, and it can also leave completed values on later lines visible until the syntax is valid again.
 
 ## Compatibility
 
@@ -126,7 +126,7 @@ See [`examples/markdown-fence.md`](examples/markdown-fence.md) for a ready-to-op
 
 ### Checks
 
-Verify the Tree-sitter queries against the pinned grammar:
+Check that every node name used in the Tree-sitter queries exists in the pinned grammar. This does not validate field names, captures or overall query syntax:
 
 ```bash
 ./scripts/check-queries.sh
