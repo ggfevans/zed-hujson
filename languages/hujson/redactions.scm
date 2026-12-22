@@ -19,3 +19,11 @@
 
 (document
   (string) @redact)
+
+; Values left loose by error recovery while a file is mid-edit, e.g. inside
+; an array that is not closed yet. Keeps completed values hidden while typing.
+(ERROR
+  (number) @redact)
+
+(ERROR
+  (string) @redact)

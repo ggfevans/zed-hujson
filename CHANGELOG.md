@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `textobjects.scm`: consecutive comments form a `comment.around` text object, so Vim mode's `gc` selects a whole comment block.
-- `redactions.scm`: string and number values, including a bare root value, are hidden in private files while keys stay visible. This is opt-in: the file must match Zed's `private_files` and `redact_private_values` must be on (see README, Redacting values). Useful for policy files that contain IPs and tags.
+- `redactions.scm`: string and number values, including a bare root value and values left loose while a file is mid-edit, are hidden in private files while keys stay visible. This is opt-in: the file must match Zed's `private_files` and `redact_private_values` must be on (see README, Redacting values). Useful for policy files that contain IPs and tags.
 
 ### Fixed
 

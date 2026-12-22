@@ -89,7 +89,7 @@ The extension tells Zed which parts of a HuJSON file are values. Zed hides them 
 
 Setting `private_files` replaces Zed's default list instead of adding to it, so keep the default entries shown above and any patterns of your own. To redact only certain files, such as Tailscale policies, use a narrower glob like `"**/policy.hujson"`.
 
-String and number values appear as solid blocks until you move the cursor onto them. Keys and comments stay readable.
+String and number values appear as solid blocks, even with the cursor on them. Keys and comments stay readable. To read or check a value, temporarily set `redact_private_values` to `false`.
 
 ## Compatibility
 

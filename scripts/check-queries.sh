@@ -59,8 +59,10 @@ fi
 # Strip `;` line comments first so prose like "(used by ...)" is not audited.
 # Quoted strings (with escapes) are kept whole, so a `;` inside one such as
 # (#eq? @x ";") does not cut off the rest of the line. Their contents are then
-# blanked so text inside a string is never mistaken for a node name.
-nodes=$(perl -pe 's/("(?:[^"\\]|\\.)*")|;.*$/defined $1 ? q("") : q()/ge' "${query_files[@]}" \
+# blanked so text inside a string is never mistaken for a node name. Each file
+# is read whole (-0777) so a string continued over an escaped line break keeps
+# its state; `[^\n]*` keeps comment removal to the end of its own line.
+nodes=$(perl -0777 -pe 's/("(?:[^"\\]|\\.)*")|;[^\n]*/defined $1 ? q("") : q()/gse' "${query_files[@]}" \
         | grep -oE '\([a-z_][a-z0-9_]*' | sed 's/^(//' | sort -u)
 
 fail=0
