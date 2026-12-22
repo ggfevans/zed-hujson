@@ -11,3 +11,10 @@
 
 (array
   (string) @redact)
+
+; A bare root value (the whole document is one string or number).
+(document
+  (number) @redact)
+
+(document
+  (string) @redact)
