@@ -6,7 +6,7 @@
   <a href="https://github.com/ggfevans/tree-sitter-hujson/releases/latest"><img src="https://img.shields.io/github/v/release/ggfevans/tree-sitter-hujson?style=flat-square&label=grammar" alt="Grammar version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT"></a>
   <a href="https://github.com/ggfevans/zed-hujson/actions/workflows/trivy.yml"><img src="https://img.shields.io/github/actions/workflow/status/ggfevans/zed-hujson/trivy.yml?branch=main&style=flat-square&label=security" alt="Security scan"></a>
-  <a href="https://zed.dev/extensions"><img src="https://img.shields.io/badge/Zed-Extension-084CCF?style=flat-square&logo=zedindustries&logoColor=white" alt="Zed extension"></a>
+  <a href="https://zed.dev/extensions?query=hujson"><img src="https://img.shields.io/badge/Zed-Extension-084CCF?style=flat-square&logo=zedindustries&logoColor=white" alt="Zed extension"></a>
 </p>
 
 A Zed extension providing syntax highlighting and editor support for HuJSON (Human JSON).
@@ -24,31 +24,26 @@ Unlike default JSON parsers that flag comments and trailing commas as syntax err
 * Automatic comment toggling (Cmd+/) for line and block comments
 * Bracket matching and auto-closing pairs
 * Document outline support for object key navigation
+* Comment text objects for Vim mode (`gc` selects a whole comment block)
+* Value redaction while screen sharing (keys stay visible)
 
 ## Installation
 
-### Install as a dev extension (available now)
+HuJSON is published in the [Zed extension registry](https://zed.dev/extensions?query=hujson).
 
-HuJSON is awaiting publication to the Zed extension registry ([zed-industries/extensions#5937](https://github.com/zed-industries/extensions/pull/5937)). Until that merges, install it directly from this repository:
+1. Open the Extensions view in Zed (Cmd+Shift+X, or **zed: extensions** from the command palette).
+2. Search for **HuJSON**.
+3. Click **Install**.
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/ggfevans/zed-hujson.git
-   ```
-2. Open the command palette in Zed (Cmd+Shift+P) and run **Extensions: Install Dev Extension**.
-3. Select the cloned repository's root directory.
+`.hujson` and `.jwcc` files highlight immediately. Zed keeps the extension up to date automatically.
 
-That's it — `.hujson` and `.jwcc` files will highlight immediately. See [Local Testing](#local-testing) for the reload workflow.
-
-### From the Zed extension registry (once published)
-
-After [zed-industries/extensions#5937](https://github.com/zed-industries/extensions/pull/5937) merges, install it the usual way: open the Extensions view in Zed (Cmd+Shift+X), search for **HuJSON**, and click install.
+To run an unreleased build from this repository instead, see [Local Testing](#local-testing).
 
 ## Grammar
 
-The underlying parser lives at ggfevans/tree-sitter-hujson. It forks tree-sitter-json to allow optional trailing commas via the commaSep helper.
+The underlying parser lives at [ggfevans/tree-sitter-hujson](https://github.com/ggfevans/tree-sitter-hujson). It forks tree-sitter-json to allow optional trailing commas via the `commaSep` helper.
 
-The extension pins this grammar by repository URL and commit hash in extension.toml. To update the pinned revision, update the commit value and run the query check script.
+The extension pins this grammar by repository URL and commit hash in `extension.toml`. To update the pinned revision, change the `rev` value under `[grammars.hujson]` and run the [query check](#checks).
 
 ## Formatting
 
@@ -104,7 +99,7 @@ See [`examples/markdown-fence.md`](examples/markdown-fence.md) for a ready-to-op
 
 ### Prerequisites
 
-* Zed Preview (required for local extension loading)
+* Zed (stable or Preview)
 * `git` — the query check clones the pinned grammar
 
 > Grammar development (changing `grammar.js`, regenerating the parser with `tree-sitter-cli`) happens in the separate [ggfevans/tree-sitter-hujson](https://github.com/ggfevans/tree-sitter-hujson) repository. This repository consumes the pre-generated grammar, so no `tree-sitter-cli` is needed here.
@@ -113,18 +108,27 @@ See [`examples/markdown-fence.md`](examples/markdown-fence.md) for a ready-to-op
 
 Verify the Tree-sitter queries against the pinned grammar:
 
-```
+```bash
 ./scripts/check-queries.sh
 ```
 
 ### Local Testing
 
-   1. Open the command palette in Zed (Cmd+Shift+P).
-   2. Run Extensions: Install Dev Extension.
-   3. Select this repository root directory.
-   4. Open examples/sample.hujson to verify the syntax highlighting and comment behavior.
+If you have the registry version installed, uninstall it first so the dev build takes precedence.
 
-Use Extensions: Reload Extensions from the command palette to apply updates after making changes.
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/ggfevans/zed-hujson.git
+   ```
+2. Open the command palette in Zed (Cmd+Shift+P) and run **zed: install dev extension**.
+3. Select the repository root directory.
+4. Open `examples/sample.hujson` to verify syntax highlighting and comment toggling.
+
+Run **zed: reload extensions** from the command palette to apply changes.
+
+### Publishing updates
+
+The registry builds from the `extensions/hujson` submodule in [zed-industries/extensions](https://github.com/zed-industries/extensions). After tagging a release here, open a PR there that bumps the submodule to the release commit and updates `version` in `extensions.toml` to match `extension.toml`.
 
 ## AI Disclosure
 
@@ -132,4 +136,4 @@ This project was built with AI assistance. AI disclosure: see [AI_DISCLOSURE.md]
 
 ## License
 
-MIT
+[MIT](LICENSE)

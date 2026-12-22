@@ -56,7 +56,8 @@ if [ ! -f "$NODE_TYPES" ]; then
 fi
 
 # Audit every (node_name) capture against node-types.json.
-nodes=$(grep -hoE '\([a-z_][a-z0-9_]*' "${query_files[@]}" | sed 's/^(//' | sort -u)
+# Strip `;` line comments first so prose like "(used by ...)" is not audited.
+nodes=$(sed 's/;.*$//' "${query_files[@]}" | grep -oE '\([a-z_][a-z0-9_]*' | sed 's/^(//' | sort -u)
 
 fail=0
 for n in $nodes; do
