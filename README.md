@@ -91,7 +91,7 @@ Setting `private_files` replaces Zed's default list instead of adding to it, so 
 
 String and number values appear as solid blocks, even with the cursor on them. Keys and comments stay readable. To read or check a value, temporarily set `redact_private_values` to `false`.
 
-While the file has incomplete or invalid syntax, redaction is approximate, so don't rely on it while editing. A key you are still typing may be hidden. A string missing its closing quote stays visible until you close it, and it can also leave completed values on later lines visible until the syntax is valid again.
+While the file has incomplete or invalid syntax, redaction is approximate, so don't rely on it while editing. A string you are still typing is hidden even before you close it, but so is a key you are still typing. A quote missing in the middle of a file can make the parser pair it with a quote on a later line, which can leave nearby values visible until the syntax is valid again.
 
 ## Compatibility
 

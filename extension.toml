@@ -9,4 +9,4 @@ languages = ["languages/hujson"]
 
 [grammars.hujson]
 repository = "https://github.com/ggfevans/tree-sitter-hujson"
-rev = "5017f91a44141a92003be3aef6cf64fb7f285caf"
+rev = "b57ef24812e62bb8d4224847e386bd822ae9cbbf"
