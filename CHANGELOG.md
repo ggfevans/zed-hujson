@@ -7,12 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `textobjects.scm`: consecutive comments form a `comment.around` text object, so a Vim operator followed by `gc` (e.g. `dgc`, `ygc`) acts on a whole comment block.
+- `redactions.scm`: string and number values, including a bare root value, values left loose while a file is mid-edit, and the text of a string still missing its closing quote, are hidden in private files while keys stay visible. This is opt-in: the file must match Zed's `private_files` and `redact_private_values` must be on (see README, Redacting values). Useful for policy files that contain IPs and tags.
+
+### Fixed
+
+- Typing `"` inside an existing string no longer inserts a stray closing quote. The `not_in = ["string"]` auto-close rule in `config.toml` had no effect without an `overrides.scm` defining the `string` scope.
+
 ### Changed
 
-- Updated the pinned `tree-sitter-hujson` grammar to the v1.2.1 release (`5017f91`), picking up the 1.2.0 and 1.2.1 grammar-repository changes (dependency updates, including a `serde_json` security fix in the Rust binding, and the upstream sync).
+- Updated the pinned `tree-sitter-hujson` grammar to the v1.3.0 release (`b57ef24`). This picks up the 1.2.0 and 1.2.1 grammar-repository changes (dependency updates, including a `serde_json` security fix in the Rust binding, and the upstream sync). It also picks up v1.3.0's error-recovery change: an unclosed string keeps its text, as an anonymous `string_text` leaf inside `string_content`, which lets `redactions.scm` hide it while you type. Trees for valid HuJSON are unchanged.
+- README now documents installing from the Zed extension registry, following publication in zed-industries/extensions#5937. Dev-extension steps moved to Local Testing, alongside a short guide to publishing updates.
 
 ### Technical
 
+- `check-queries.sh` ignores `;` comments when auditing node names, so parenthesised prose in a query comment no longer fails the check.
 - Pinned all Node-based GitHub Actions to their latest Node 24 release SHAs ahead of the Node 20 runner deprecation: `actions/checkout` v6.0.3, `softprops/action-gh-release` v3.0.0, `actions/upload-artifact` v7.0.1, and `github/codeql-action/upload-sarif` v4.36.2.
 - Bumped `aquasecurity/trivy-action` to v0.36.0, which updates its transitive `actions/cache` dependency to the Node 24 line (v5), clearing the last Node 20 deprecation warning in the Trivy workflow.
 

@@ -55,12 +55,45 @@ if [ ! -f "$NODE_TYPES" ]; then
   exit 1
 fi
 
-# Audit every (node_name) capture against node-types.json.
-nodes=$(grep -hoE '\([a-z_][a-z0-9_]*' "${query_files[@]}" | sed 's/^(//' | sort -u)
+# Audit every (node_name) capture against node-types.json. Uppercase names are
+# included so a typo like (ERORR) is caught; tree-sitter's built-in ERROR and
+# MISSING nodes are not in node-types.json, so they are skipped.
+# Strip `;` line comments first so prose like "(used by ...)" is not audited.
+# Quoted strings (with escapes) are removed whole, so a `;` inside one such as
+# (#eq? @x ";") does not cut off the rest of the line, and text inside a string
+# is never mistaken for a node name. Each file is read whole (-0777) so a string
+# continued over an escaped line break keeps its state; `[^\n]*` keeps comment
+# removal to the end of its own line. Any quote left over is unbalanced: it
+# would swallow later node names, so the file is rejected instead.
+strip_query() {
+  perl -0777 -pe 's/"(?:[^"\\]|\\.)*"|(;[^\n]*)/defined $1 ? q() : q( )/gse' "$1"
+}
 
 fail=0
+stripped=""
+for f in "${query_files[@]}"; do
+  cleaned=$(strip_query "$f")
+  # A pattern match, not `printf | grep -q`: under pipefail an early-exiting
+  # grep can SIGPIPE printf on large input and turn a hit into a miss.
+  if [[ "$cleaned" == *'"'* ]]; then
+    echo "UNBALANCED quote in ${f#"$ROOT"/}: a string is not closed" >&2
+    fail=1
+  fi
+  stripped+="$cleaned"$'\n'
+done
+
+nodes=$(printf '%s' "$stripped" \
+        | grep -oE '\([A-Za-z_][A-Za-z0-9_]*' | sed 's/^(//' | sort -u \
+        | { grep -vxE 'ERROR|MISSING' || true; })
+
+# Named node types declared at the top level of node-types.json. Matching any
+# quoted string instead would accept field names such as "value". JSON::PP is
+# a core Perl module, so this adds no dependency.
+valid_nodes=$(perl -MJSON::PP -0777 -ne \
+  'print "$_->{type}\n" for grep { $_->{named} } @{ decode_json($_) }' "$NODE_TYPES")
+
 for n in $nodes; do
-  if ! grep -q "\"$n\"" "$NODE_TYPES"; then
+  if ! grep -qxF -- "$n" <<<"$valid_nodes"; then
     echo "MISSING node in node-types.json: $n" >&2
     fail=1
   fi
